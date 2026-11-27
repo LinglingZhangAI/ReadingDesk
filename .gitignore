@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.log
+.DS_Store
+.env
+.env.*
+config.json
+data.json
+data-backup-*.json
+book-tags.json
+*.zip
+*.tmp

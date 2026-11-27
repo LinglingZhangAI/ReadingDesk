@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f5">
+  <title>读书工作台 · Reading Desk</title>
+  <link rel="icon" type="image/svg+xml" href="/brand.svg">
+  <link rel="stylesheet" href="/style.css?v=20261126-round-sync">
+  <link rel="stylesheet" href="/graph.css?v=20261126-round-sync">
+  <script src="/selects.js?v=20261126-round-sync" defer></script>
+  <script src="/graph-model.js?v=20261126-round-sync" defer></script>
+  <script src="/graph-space.js?v=20261126-round-sync" defer></script>
+  <script src="/graph.js?v=20261126-round-sync" defer></script>
+  <script src="/filters.js?v=20261126-round-sync" defer></script>
+  <script src="/app.js?v=20261126-round-sync" defer></script>
+  <script src="/ria.js?v=20261126-round-sync" defer></script>
+  <script src="/layout.js?v=20261126-round-sync" defer></script>
+  <script src="/date-picker.js?v=20261126-round-sync" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="快捷工具">
+      <button class="brand-icon" data-action="home" title="读书工作台"><img src="/brand.svg" width="28" height="28" alt="读书工作台"></button>
+      <div class="rail-actions">
+        <button class="icon-button active" data-view="shelf" title="我的书架"><span data-icon="book"></span></button>
+        <button class="icon-button" data-view="graph" title="思维导图"><span data-icon="graph"></span></button>
+        <button class="icon-button" data-view="notes" title="全部笔记"><span data-icon="pen"></span></button>
+        <button class="icon-button" data-view="stats" title="阅读统计"><span data-icon="chart"></span></button>
+        <button class="icon-button rail-journal" data-view="journal" title="本地摘记"><span data-icon="notebook"></span><span id="nav-local" class="rail-badge" hidden>0</span></button>
+      </div>
+      <div class="rail-bottom"><button class="icon-button" data-action="compose" title="新建 RIA 读书卡"><span data-icon="edit"></span></button><button class="icon-button" data-action="export" title="导出阅读数据"><span data-icon="download"></span></button><button class="icon-button" data-action="settings" title="连接与同步设置"><span data-icon="settings"></span></button></div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="tab-bar"><div class="active-tab"><span data-icon="library"></span><span id="tab-name">微信读书书架</span></div><section class="metrics" id="metrics" aria-label="阅读概览"></section></header>
+      <div class="main-heading"><div class="breadcrumb">我的空间 <span>/</span> <span id="breadcrumb-name">微信读书</span></div><div class="heading-actions"><span class="live-pill" id="live-pill"><i></i>自动同步</span><button class="icon-button" data-action="settings" title="同步设置"><span data-icon="more"></span></button></div></div>
+      <section class="toolbar" aria-label="搜索与筛选">
+        <div class="view-toggle"><button class="icon-button selected" data-layout="grid" title="封面视图"><span data-icon="grid"></span></button><button class="icon-button" data-layout="list" title="列表视图"><span data-icon="list"></span></button></div>
+        <div class="search-box"><button type="button" id="search-trigger" title="搜索（⌘K）" aria-label="打开搜索" aria-expanded="false" aria-controls="search"><span data-icon="search"></span></button><input id="search" placeholder="搜索书名、作者或笔记…" aria-label="搜索书名、作者或笔记"><kbd>⌘ K</kbd><button class="clear-search" id="clear-search" title="清空搜索" aria-label="清空搜索" hidden>×</button></div>
+        <div class="filters"><span class="date-filter-control"><input id="time-filter" type="hidden" value="all"><button id="time-filter-trigger" type="button" class="select-control" aria-label="阅读时间" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-date-popover"><span class="select-leading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v13H3V7a2 2 0 0 1 2-2Zm2-3v6m10-6v6M3 11h18"/></svg></span><span class="select-value">全部时间</span><span class="select-chevron"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></span><select id="status-filter" aria-label="阅读状态"><option value="all">全部状态</option><option value="reading">正在阅读</option><option value="finished">已经读完</option></select><select id="sort-filter" aria-label="排序"><option value="recent">最近阅读</option><option value="notes">笔记最多</option><option value="title">书名排序</option></select></div>
+        <div class="view-actions"><button class="icon-button sync-button" id="sync-button" data-action="sync" title="立即同步"><span data-icon="refresh"></span></button></div>
+      </section>
+      <div class="sync-banner" id="sync-banner" hidden><span data-icon="refresh"></span><span id="sync-message"></span><span id="sync-progress"></span></div>
+      <div class="section-line"><span id="section-title">全部藏书</span><span id="result-count">正在载入你的书架</span></div>
+      <div class="content-scroll" id="content-scroll"><div id="content" class="book-grid"></div><button id="load-more" class="load-more" hidden>加载更多藏书</button><div class="content-end" id="content-end"></div></div>
+      <footer class="main-footer"><span id="footer-state">正在连接本地阅读空间…</span><span>每一页，都有回响。<span class="footer-flower">✳</span></span></footer>
+    </main>
+
+    <aside class="right-panel">
+      <section class="composer ria-composer" aria-label="RIA 读书卡">
+        <div class="composer-heading"><span data-icon="book-open"></span><span>RIA 读书法</span><span class="local-badge">拆为己用</span><button class="ria-close" data-action="close-ria" title="关闭读书卡">×</button></div>
+        <div class="ria-book-picker"><input id="ria-book-search" aria-label="关联读书卡的书籍" placeholder="关联一本书（可选）" autocomplete="off"><button id="ria-clear-book" title="取消关联书籍" hidden>×</button><div id="ria-book-results" role="listbox" aria-label="选择关联书籍" hidden></div></div>
+        <div class="ria-step"><label for="ria-excerpt"><b>R</b><span>精华摘抄</span><small>保留触动你的原文</small></label><textarea id="ria-excerpt" rows="2" maxlength="10000" aria-required="true" placeholder="整理阅读中值得留下的精华片段…"></textarea></div>
+        <div class="ria-step"><label for="ria-retelling"><b>I</b><span>我的复述</span><small>用自己的话说一遍</small></label><textarea id="ria-retelling" rows="2" maxlength="10000" aria-required="true" placeholder="这段话说了什么？我怎样理解它？"></textarea></div>
+        <div class="ria-step"><label for="ria-practice"><b>A</b><span>实践与下一步</span><small>把知识迁移到生活</small></label><textarea id="ria-practice" rows="2" maxlength="10000" aria-required="true" placeholder="我将在什么情境、何时，采取什么行动？"></textarea></div>
+        <div class="composer-footer"><span class="tiny">⌘ + Enter 保存读书卡</span><button id="save-note" type="button" class="note-button">保存读书卡 <span data-icon="arrow-up-right"></span></button></div>
+      </section>
+      <div class="timeline-heading"><div><span data-icon="history"></span><span>笔记时间线</span></div><div><button class="icon-button small" data-action="timeline-search" title="搜索笔记"><span data-icon="search"></span></button><select id="note-filter" aria-label="笔记类型"><option value="all">全部</option><option value="highlight">划线</option><option value="review">想法</option><option value="local">摘记</option></select></div></div>
+      <div class="timeline-date"><span id="timeline-label">最近的阅读片段</span><button id="clear-date" class="text-button" hidden>全部日期</button></div>
+      <div class="timeline-subtitle" id="timeline-count">让阅读的痕迹在这里相遇</div>
+      <div class="timeline-scroll" id="timeline-scroll"><div id="timeline"></div><button class="load-more" id="timeline-more" hidden>查看更多笔记</button></div>
+      <div class="timeline-foot"><span class="status-dot"></span>来自微信读书与本地摘记</div>
+    </aside>
+  </div>
+
+  <section id="reading-date-popover" class="reading-date-popover" role="dialog" aria-label="阅读日期筛选" hidden><div class="date-picker-heading"><strong>选择阅读时间</strong><button type="button" data-date-close title="关闭日期筛选">×</button></div><div class="date-presets"><button data-time-range="all">全部</button><button data-time-range="today">今天</button><button data-time-range="week">7天</button><button data-time-range="month">30天</button><button data-time-range="thismonth">本月</button><button data-time-range="year">今年</button></div>      <section class="calendar-section" aria-label="阅读日历">
+        <div class="calendar-top"><span data-icon="calendar"></span><span>阅读日历</span><button data-action="calendar-today" class="text-button">今天</button></div>
+        <div class="calendar-month"><div id="calendar-label"></div><div><button class="icon-button small" data-action="prev-month" title="上个月"><span data-icon="chevron-left"></span></button><button class="icon-button small" data-action="next-month" title="下个月"><span data-icon="chevron-right"></span></button></div></div>
+        <div class="calendar-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="calendar-days" class="calendar-days"></div>
+        <div class="calendar-legend"><i></i><span>有阅读或笔记的日子</span></div>
+      </section></section>
+  <dialog id="settings-dialog"><form id="connect-form"><div class="dialog-head"><div><span class="eyebrow">CONNECTED READING</span><h2>连接与同步</h2></div><button type="button" class="icon-button" data-action="close-dialog" title="关闭"><span data-icon="x"></span></button></div><div class="account-card"><span class="account-logo" data-icon="book-open"></span><div><strong>微信读书</strong><p id="settings-connection">尚未连接</p></div><span class="connection-tag" id="settings-tag">未连接</span></div><label class="field-label" for="api-key">更新 API Key</label><input type="password" id="api-key" autocomplete="off" placeholder="wrk-…"><p class="field-help">密钥仅保存在这台 Mac，不会发送给其他网站。</p><button class="primary-button" type="submit">保存并连接</button><div class="nav-divider"></div><label class="field-label" for="sync-interval">自动检查更新</label><select id="sync-interval"><option value="300">每 5 分钟</option><option value="3600">每 1 小时</option><option value="86400">每 24 小时</option></select><p class="field-help">电脑开机并登录时在后台运行。睡眠期间暂停，唤醒后恢复；发现更新后自动导入。</p><button type="button" class="secondary-button" data-action="full-sync"><span data-icon="refresh"></span>重新核对全部数据</button><p class="field-help note-explanation">笔记统计包含划线、想法和书签；接口可导出划线与想法，书签仅提供数量。本地摘记不会写回微信读书。</p><p id="settings-error" class="form-error" role="alert"></p></form></dialog>
+  <dialog id="book-dialog"><div id="book-detail"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
